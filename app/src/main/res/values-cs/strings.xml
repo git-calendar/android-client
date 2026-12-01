@@ -78,6 +78,12 @@
         <item quantity="many">%d dní předem</item>
         <item quantity="other">%d dní předem</item>
     </plurals>
+    <plurals name="reminder_weeks_before">
+        <item quantity="one">%d týden předem</item>
+        <item quantity="few">%d týdny předem</item>
+        <item quantity="many">%d týdnů předem</item>
+        <item quantity="other">%d týdnů předem</item>
+    </plurals>
     <string name="reminder_channel">Připomenutí</string>
     <string name="reminder_channel_description">Oznámení připomenutí událostí</string>
 

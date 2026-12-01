@@ -50,7 +50,7 @@ enum class EndMode(@StringRes val label: Int) {
 enum class StrategyAction { Update, Delete }
 
 /** Reminder presets in the order "add reminder" picks them, from web ReminderFields.vue. */
-val REMINDER_PRESETS = listOf(15L, 0L, 5L, 10L, 30L, 60L, 1440L)
+val REMINDER_PRESETS = listOf(15L, 0L, 5L, 10L, 30L, 60L, 120L, 1440L, 2880L, 4320L, 10080L)
 
 /** Editor state and actions, ported from web-client EventModal.vue. */
 class EventEditorViewModel(private val container: AppContainer) : ViewModel() {

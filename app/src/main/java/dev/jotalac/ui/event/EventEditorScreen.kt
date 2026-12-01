@@ -446,6 +446,7 @@ private fun CustomRepeatDialog(vm: EventEditorViewModel, onDismiss: () -> Unit) 
 @Composable
 fun reminderLabel(minutes: Long): String = when {
     minutes == 0L -> stringResource(R.string.reminder_at_start)
+    minutes % 10080 == 0L -> pluralStringResource(R.plurals.reminder_weeks_before, (minutes / 10080).toInt(), (minutes / 10080).toInt())
     minutes % 1440 == 0L -> pluralStringResource(R.plurals.reminder_days_before, (minutes / 1440).toInt(), (minutes / 1440).toInt())
     minutes % 60 == 0L -> pluralStringResource(R.plurals.reminder_hours_before, (minutes / 60).toInt(), (minutes / 60).toInt())
     else -> pluralStringResource(R.plurals.reminder_minutes_before, minutes.toInt(), minutes.toInt())

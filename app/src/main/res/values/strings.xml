@@ -81,6 +81,10 @@
         <item quantity="one">%d day before</item>
         <item quantity="other">%d days before</item>
     </plurals>
+    <plurals name="reminder_weeks_before">
+        <item quantity="one">%d week before</item>
+        <item quantity="other">%d weeks before</item>
+    </plurals>
     <string name="reminder_channel">Reminders</string>
     <string name="reminder_channel_description">Notifications for event reminders</string>
 
