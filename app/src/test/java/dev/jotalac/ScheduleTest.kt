@@ -68,4 +68,20 @@ class ScheduleTest {
         assertEquals(3, buildSchedule(events, at(day, 7), days = 3).size)
         assertEquals(5, buildSchedule(events, at(day, 7), days = 30, limit = 5).size)
     }
+
+    @Test
+    fun concurrentEventsOrderDeterministicallyByCalendarTitleId() {
+        val from = at(day, 10)
+        val to = at(day, 11)
+        val events = listOf(
+            Event(id = "b", title = "Standup", from = from, to = to, calendar = "Work"),
+            Event(id = "a", title = "Standup", from = from, to = to, calendar = "Work"),
+            Event(id = "c", title = "alpha", from = from, to = to, calendar = "Work"),
+            Event(id = "d", title = "Zebra", from = from, to = to, calendar = "personal"),
+        )
+        val forward = buildSchedule(events, at(day, 7), days = 1).map { it.event.id }
+        val reversed = buildSchedule(events.reversed(), at(day, 7), days = 1).map { it.event.id }
+        assertEquals(listOf("d", "c", "a", "b"), forward)
+        assertEquals(forward, reversed)
+    }
 }

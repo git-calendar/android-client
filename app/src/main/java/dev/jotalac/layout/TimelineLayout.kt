@@ -1,5 +1,7 @@
 package dev.jotalac.layout
 
+import dev.jotalac.core.Event
+
 /** Horizontal placement of a timed event in a day column. */
 data class EventSlot(val column: Int, val columns: Int, val coverLevel: Int)
 
@@ -24,13 +26,25 @@ class TimelineLayout(
 ) {
     private class ActiveGroup(var end: Long, val coverLevel: Int, val columns: Int, var leftColumnEnd: Long)
 
-    private class Clipped<T>(val item: T, val start: Long, val end: Long)
+    private class Clipped<T>(val item: T, val start: Long, val end: Long, val rawStart: Long, val rawEnd: Long)
 
-    /** Returns the events sorted by clipped start then end, which is also their drawing order. */
-    fun <T> layout(items: List<T>, start: (T) -> Long, end: (T) -> Long): List<PlacedEvent<T>> {
+    /** Returns the events sorted by clipped start then end, breaking ties deterministically; also their drawing order. */
+    fun <T> layout(
+        items: List<T>,
+        start: (T) -> Long,
+        end: (T) -> Long,
+        tieBreaker: Comparator<T> = Comparator { _, _ -> 0 },
+    ): List<PlacedEvent<T>> {
         val sorted = items
-            .map { Clipped(it, maxOf(start(it), windowStart), minOf(end(it), windowEnd)) }
-            .sortedWith(compareBy({ it.start }, { it.end }))
+            .map {
+                val rawStart = start(it)
+                val rawEnd = end(it)
+                Clipped(it, maxOf(rawStart, windowStart), minOf(rawEnd, windowEnd), rawStart, rawEnd)
+            }
+            .sortedWith(
+                compareBy<Clipped<T>>({ it.start }, { it.end }, { it.rawStart }, { it.rawEnd })
+                    .thenBy(tieBreaker) { it.item }
+            )
 
         val slots = HashMap<Clipped<T>, EventSlot>()
         val active = mutableListOf<ActiveGroup>()
@@ -58,6 +72,15 @@ class TimelineLayout(
 
         return sorted.map { PlacedEvent(it.item, slots[it] ?: EventSlot(0, 1, 0), it.start, it.end) }
     }
+
+    /** Lays out calendar events using the shared deterministic tie-breaker for concurrent events. */
+    fun layout(events: List<Event>): List<PlacedEvent<Event>> =
+        layout(
+            items = events,
+            start = { it.from.toEpochSecond() },
+            end = { it.to.toEpochSecond() },
+            tieBreaker = compareBy<Event>({ it.from.toInstant() }, { it.to.toInstant() }).then(EventOrder.tieBreak),
+        )
 
     private fun titleTop(seconds: Long): Float {
         val duration = (windowEnd - windowStart).coerceAtLeast(1)

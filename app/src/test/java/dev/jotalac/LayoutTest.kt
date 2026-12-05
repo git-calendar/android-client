@@ -64,6 +64,22 @@ class LayoutTest {
         assertEquals(0, rows["later"])
     }
 
+    @Test
+    fun packRowsOrdersConcurrentEventsByCalendarThenTitleThenId() {
+        val from = at(day, 0)
+        val to = at(day.plusDays(1), 0)
+        val events = listOf(
+            Event(id = "b", title = "Standup", from = from, to = to, calendar = "Work"),
+            Event(id = "a", title = "Standup", from = from, to = to, calendar = "Work"),
+            Event(id = "c", title = "alpha", from = from, to = to, calendar = "Work"),
+            Event(id = "d", title = "Zebra", from = from, to = to, calendar = "personal"),
+        )
+        val forward = DayLayout.packRows(events, day, 7).map { it.item.id to it.row }
+        val reversed = DayLayout.packRows(events.reversed(), day, 7).map { it.item.id to it.row }
+        assertEquals(listOf("d" to 0, "c" to 1, "a" to 2, "b" to 3), forward)
+        assertEquals(forward, reversed)
+    }
+
     // ---------------------------------------- timeline -----------------------------------------
 
     @Test
@@ -73,6 +89,25 @@ class LayoutTest {
         val placed = layout.layout(listOf(10 * 3600L to 12 * 3600L, 10 * 3600L to 11 * 3600L), { it.first }, { it.second })
         assertEquals(EventSlot(0, 2, 0), placed[0].slot)
         assertEquals(EventSlot(1, 2, 0), placed[1].slot)
+    }
+
+    @Test
+    fun concurrentTimelineEventsOrderDeterministicallyByCalendarTitleId() {
+        val windowStart = at(day, 0).toEpochSecond()
+        val windowEnd = at(day.plusDays(1), 0).toEpochSecond()
+        val layout = TimelineLayout(windowStart, windowEnd, gridHeight = 240f, titleHeight = 7f, titleGap = 1f)
+        val from = at(day, 10)
+        val to = at(day, 11)
+        val events = listOf(
+            Event(id = "b", title = "Standup", from = from, to = to, calendar = "Work"),
+            Event(id = "a", title = "Standup", from = from, to = to, calendar = "Work"),
+            Event(id = "c", title = "alpha", from = from, to = to, calendar = "Work"),
+            Event(id = "d", title = "Zebra", from = from, to = to, calendar = "personal"),
+        )
+        val forward = layout.layout(events).map { it.item.id to it.slot.column }
+        val reversed = layout.layout(events.reversed()).map { it.item.id to it.slot.column }
+        assertEquals(listOf("d" to 0, "c" to 1, "a" to 2, "b" to 3), forward)
+        assertEquals(forward, reversed)
     }
 
     @Test

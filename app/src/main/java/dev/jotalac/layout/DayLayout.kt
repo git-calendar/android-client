@@ -37,7 +37,7 @@ object DayLayout {
         return DayRange(maxOf(0, start), minOf(days - 1, end))
     }
 
-    /** Visible events sorted by start day, longer spans first, then start and end time. */
+    /** Visible events sorted by start day, longer spans first, then start/end time and deterministic tie-breaker. */
     fun visibleByDay(events: List<Event>, viewStart: LocalDate, days: Int): List<DayItem<Event>> =
         events.mapNotNull { e -> visibleRange(e, viewStart, days)?.let { DayItem(e, it) } }
             .sortedWith(
@@ -45,6 +45,7 @@ object DayLayout {
                     .thenByDescending { it.range.span }
                     .thenBy { it.item.from.toInstant() }
                     .thenBy { it.item.to.toInstant() }
+                    .thenBy(EventOrder.tieBreak) { it.item }
             )
 
     /** Greedily packs events into rows (0-based) so that no two in a row share a day. */

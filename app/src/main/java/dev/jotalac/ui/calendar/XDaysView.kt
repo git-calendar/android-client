@@ -708,7 +708,7 @@ private fun GridColumns(
                 val windowStart = columnStart(day).toEpochSecond()
                 val windowEnd = windowStart + range.hours * 3600L
                 TimelineLayout(windowStart, windowEnd, heightPx, titlePx, gapPx)
-                    .layout(list, { it.from.toEpochSecond() }, { it.to.toEpochSecond() })
+                    .layout(list)
                     .map { p ->
                         val (left, w) = TimelineLayout.horizontal(
                             p.slot, colPx,

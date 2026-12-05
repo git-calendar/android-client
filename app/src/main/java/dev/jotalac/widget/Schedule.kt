@@ -1,6 +1,7 @@
 package dev.jotalac.widget
 
 import dev.jotalac.core.Event
+import dev.jotalac.layout.EventOrder
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -56,7 +57,8 @@ fun buildSchedule(
             .sortedWith(
                 compareBy<Pair<Event, EntrySpan>> { it.second != EntrySpan.AllDay }
                     .thenBy { it.first.from.toInstant() }
-                    .thenBy { it.first.title }
+                    .thenBy { it.first.to.toInstant() }
+                    .thenBy(EventOrder.tieBreak) { it.first }
             )
         entries.forEachIndexed { index, (event, span) ->
             if (result.size >= limit) return result
